@@ -3387,11 +3387,21 @@
       try { await navigator.clipboard.writeText(text); alert('\u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0627\u0644\u0631\u0627\u0628\u0637 \u2705'); }
       catch(e){ var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); alert('\u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0627\u0644\u0631\u0627\u0628\u0637 \u2705'); }catch(err){ prompt('Copy:', text); } ta.remove(); }
     }
+    function ensureId(card){
+      var target = card.closest('[data-entry-id]') || card;
+      if(target.id) return target.id;
+      var titleEl = card.querySelector('h3,h4,h5,.poem-title') || (card.closest('section') ? card.closest('section').querySelector('h2,h3,h4') : null);
+      var bodyEl = card.querySelector('.poem-body') || card.querySelector('p');
+      var baseText = ((titleEl && titleEl.textContent) || '') + '|' + (((bodyEl && bodyEl.textContent) || card.textContent || '')).slice(0,80);
+      target.id = 'topic-' + stableId(baseText);
+      return target.id;
+    }
     function attach(){
       document.querySelectorAll('main .card, main .poem-card').forEach(function(card){
         if(card.closest('#adminModal') || card.closest('.modal')) return;
+        ensureId(card);
         if(card.querySelector('.share-topic-btn')) { var b=card.querySelector('.share-topic-btn'); b.textContent='\u0646\u0633\u062E \u0627\u0644\u0631\u0627\u0628\u0637'; return; }
-        var titleEl = card.querySelector('h3,h4,h5,.poem-title') || card.closest('section')?.querySelector('h2,h3,h4');
+        var titleEl = card.querySelector('h3,h4,h5,.poem-title') || (card.closest('section') ? card.closest('section').querySelector('h2,h3,h4') : null);
         var title = titleEl ? titleEl.textContent.trim() : document.title;
         var btn = document.createElement('button');
         btn.type='button'; btn.className='share-topic-btn'; btn.textContent='\u0646\u0633\u062E \u0627\u0644\u0631\u0627\u0628\u0637';
@@ -3399,8 +3409,15 @@
         card.appendChild(btn);
       });
     }
+    function scrollToHash(){
+      var h = decodeURIComponent((location.hash||'').replace(/^#/, ''));
+      if(!h) return;
+      var el = document.getElementById(h);
+      if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); el.style.outline='2px solid #d4a017'; setTimeout(function(){ el.style.outline=''; }, 1800); }
+    }
     attach();
-    setTimeout(attach, 1500);
+    setTimeout(function(){ attach(); scrollToHash(); }, 800);
+    setTimeout(function(){ attach(); scrollToHash(); }, 2000);
   })();
   // --- Poem read-details button (safe) ---
   (function(){

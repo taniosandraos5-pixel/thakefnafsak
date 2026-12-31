@@ -14,6 +14,8 @@
       padding: 0; 
       background-color: #f4f7f6; 
       color: #333; 
+      font-size: 18px;
+      line-height: 1.8;
     }
     a { text-decoration: none; color: inherit; }
     h1, h2, h3, h4, p { margin: 0; }
@@ -931,26 +933,46 @@
     }
     body.dark .form-options { color:#d2d7dc; }
     body.dark .scroll-top { box-shadow: 0 8px 20px rgba(0,0,0,0.35); }
+      /* --- safe overrides --- */
+    .card img, .poem-card img, .item img, .subtopic-panel img, .custom-admin-card img, .entry-details-body img { width:100%; max-width:100%; aspect-ratio:1/1; object-fit:cover; display:block; border-radius:8px; }
+    .lebanon-flag-gif { width:auto !important; aspect-ratio:auto !important; object-fit:contain !important; }
+    .settings-panel { display:none; position:absolute; top:calc(100% + 10px); right:0; min-width:240px; background:#fff; color:#222; border:1px solid #d8dee5; border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.16); padding:12px; z-index:1300; }
+    .settings-panel.open { display:block; }
+    .settings-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #eef2f5; }
+    .settings-row:last-child { border-bottom:none; }
+    .settings-label { font-size:16px; font-weight:700; color:#2c3e50; white-space:nowrap; }
+    .font-btn { background:#f3f6f8; color:#2c3e50; border:1px solid #cfd8e3; border-radius:8px; padding:6px 10px; cursor:pointer; font-weight:700; font-family:inherit; }
+    body.dark .settings-panel { background:#1f2933; color:#f0f0f0; border-color:#3a4a5a; }
+    body.dark .settings-label { color:#f0d9a8; }
+    body.dark .settings-row { border-bottom-color:#344454; }
+    body.dark .font-btn { background:#2a3441; color:#f0f0f0; border-color:#4a5a6a; }
+    header { background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%) !important; background-image: none !important; background-color:#2c3e50 !important; }
+    header::before { display:none !important; background:none !important; }
+    .header-tools, #headerPhotoBtn, #headerPosControl, #headerLockBtn, #headerPhotoInput { display:none !important; }
+    .header-credit { display:none !important; }
+    body { font-size: 18px; line-height: 1.8; }
+    .card p { font-size: 18px; line-height: 1.9; }
+    .poem-card .poem-body { font-size: 19px; line-height: 2; }
+    .settings-btn { font-size: 17px !important; padding: 10px 16px !important; }
+    .settings-label { font-size: 16px !important; }
+    .settings-panel .font-btn, .settings-panel .theme-btn, .settings-panel .lang-btn, .settings-panel select.font-btn { font-size: 15px !important; }
+    .header-welcome { margin:0; color:#f5e7b2; font-size:28px; font-weight:800; line-height:1.4; text-shadow: 1px 2px 8px rgba(0,0,0,.35); }
+    .header-datetime { position: absolute; left: 16px; top: 14px; color: #f0f4f8; font-size: 14px; font-weight: 700; line-height: 1.6; text-align: left; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 8px 12px; direction: ltr; z-index: 5; }
+    @media (max-width: 700px) { .header-datetime { position: static; margin: 10px auto 0; width: fit-content; text-align: center; } .header-welcome { font-size: 22px; } }
+    .share-topic-btn { margin-top: 8px; margin-inline-start: 8px; background: #16a085; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-family: inherit; cursor: pointer; }
+    .share-topic-btn:hover { background: #12856f; }
   </style>
 </head>
 <body>
 
 <header>
-  <div class="header-tools">
-    <button class="header-photo-btn" id="headerPhotoBtn" type="button" data-i18n="changeHeaderPhoto">🖼 تغيير صورة الرأس</button>
-    <div class="header-pos-control" id="headerPosControl" hidden>
-      <span title="اسحب الصورة لأعلى أو لأسفل">↕</span>
-      <input type="range" id="headerPosRange" min="0" max="100" value="50" aria-label="تحريك الصورة لأعلى أو لأسفل">
-      <span title="تكبير أو تصغير الصورة">🔍</span>
-      <input type="range" id="headerZoomRange" min="100" max="200" value="115" aria-label="تكبير أو تصغير الصورة">
-    </div>
-    <button class="header-photo-btn" id="headerLockBtn" type="button" hidden>🔒 تثبيت الصورة</button>
-    <input type="file" id="headerPhotoInput" accept="image/*" hidden>
-  </div>
+  <div class="header-datetime" id="headerDateTime" aria-label="date time"></div>
   <div class="container">
-    <h1 class="logo sr-only" data-i18n="siteName">ثقّف نفسك</h1>
+    <div class="brand-title-row" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <p class="header-welcome" data-i18n="welcomeTitle">&#x645;&#x631;&#x62D;&#x628;&#x627;&#x64B; &#x628;&#x643; &#x641;&#x64A; &#x645;&#x648;&#x642;&#x639; &quot;&#x62B;&#x642;&#x651;&#x641; &#x646;&#x641;&#x633;&#x643;&quot;</p>
+      <img class="lebanon-flag-gif" src="https://www.marefa.org/w/images/7/7f/Animated-Flag-Lebanon.gif" alt="&#x639;&#x644;&#x645; &#x644;&#x628;&#x646;&#x627;&#x646;" loading="lazy" style="height:44px;width:auto;border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,0.25);flex:0 0 auto;">
+    </div>
   </div>
-  <span class="header-credit">صورة: الجامع الأزهر بالقاهرة · Ahmed Hassan · CC BY-SA 4.0</span>
 </header>
 
 <!-- Top Action Bar -->
@@ -958,12 +980,33 @@
   <div class="container">
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="فتح القائمة" title="القائمة">☰</button>
     <div class="nav-actions">
-      <button class="theme-btn" id="themeToggle" type="button" aria-label="تبديل المظهر" title="الوضع الليلي">🌙</button>
-      <button class="lang-btn" id="langToggle" type="button" aria-label="Switch language">EN</button>
-      <button class="admin-btn admin-only" id="openAdmin" type="button" title="لوحة المدير">
-        <span aria-hidden="true">⚙</span>
-        <span data-i18n="adminBtn">لوحة المدير</span>
-      </button>
+      <div class="settings-wrap" style="position:relative;">
+        <button class="admin-btn" id="settingsToggle" type="button" aria-label="Settings">&#9881; <span data-i18n="settingsBtn">&#x627;&#x644;&#x625;&#x639;&#x62F;&#x627;&#x62F;&#x627;&#x62A;</span></button>
+        <div class="settings-panel" id="settingsPanel" aria-hidden="true">
+          <div class="settings-row">
+            <span class="settings-label" id="langLabel">AR</span>
+            <button class="lang-btn" id="langToggle" type="button" aria-label="Switch language">EN</button>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">&#x627;&#x644;&#x645;&#x638;&#x647;&#x631;</span>
+            <button class="theme-btn" id="themeToggle" type="button" aria-label="theme">&#9790;</button>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">&#x62D;&#x62C;&#x645; &#x627;&#x644;&#x62E;&#x637;</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="font-btn" id="fontDecrease" type="button">A-</button>
+              <span id="fontSizeLabel" style="min-width:42px;text-align:center;font-size:13px;font-weight:700;">100%</span>
+              <button class="font-btn" id="fontIncrease" type="button">A+</button>
+            </div>
+          </div>
+          <div class="settings-row admin-only" id="adminSettingsRow">
+            <button class="admin-btn admin-only" id="openAdmin" type="button" title="Admin" style="width:100%;justify-content:center;">
+              <span aria-hidden="true">&#9881;</span>
+              <span data-i18n="adminBtn">&#x644;&#x648;&#x62D;&#x629; &#x627;&#x644;&#x625;&#x62F;&#x627;&#x631;&#x629;</span>
+            </button>
+          </div>
+        </div>
+      </div>
       <button class="login-btn" id="openLogin" type="button">
         <span class="login-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -1058,6 +1101,7 @@
         <option value="lb-proverbs">ذاكرة لبنان - الأمثال الشعبية</option>
         <option value="lb-personalities">ذاكرة لبنان - الشخصيات</option>
         <option value="lb-places">ذاكرة لبنان - الأماكن التاريخية</option>
+        <option value="about-title">&#x645;&#x646; &#x646;&#x62D;&#x646;</option>
       </select>
 
       <label for="adminContentTitle" data-i18n="adminContentTitleLabel">عنوان المعلومة (اختياري)</label>
@@ -1093,6 +1137,7 @@
         <button type="submit" class="admin-save-btn" data-i18n="adminSaveBtn">إضافة المعلومة</button>
       </div>
       <p class="admin-note" data-i18n="adminNote">ملاحظة: يتم حفظ المعلومات في هذا المتصفح (LocalStorage) وستظهر داخل الموضوع المحدد. لحفظها بشكل دائم على الموقع للجميع يلزم ربط الموقع بقاعدة بيانات/لوحة تحكم خلفية.</p>
+    <div style="margin-top:14px;border-top:1px solid #e5e7eb;padding-top:14px;"><button type="button" id="addSectionBtn" class="admin-save-btn" style="width:auto;padding:10px 14px;">+ &#x625;&#x636;&#x627;&#x641;&#x629; &#x642;&#x633;&#x645; &#x62C;&#x62F;&#x64A;&#x62F;</button></div>
     </form>
   </div>
 </div>
@@ -2358,6 +2403,7 @@
 
       // Update toggle button label
       langBtn.textContent = lang === 'ar' ? 'EN' : 'AR';
+      var langLabel = document.getElementById('langLabel'); if (langLabel) langLabel.textContent = lang === 'ar' ? 'AR' : 'EN';
       langBtn.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
 
       // Update scroll button label/title
@@ -3260,7 +3306,188 @@
       wrap.appendChild(btn);
     });
   })();
-</script>
+
+  // --- Custom sections (safe minimal) ---
+  (function(){
+    var KEY = 'taqaf_custom_sections';
+    function getList(){ try { var p = JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(p)?p:[]; } catch(e){ return []; } }
+    function saveList(list){ try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){} }
+    function slug(s){ return 'custom-' + String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40) + '-' + Date.now().toString(36).slice(-4); }
+    function ensureSection(sec){
+      if(!sec || !sec.id) return;
+      if(document.getElementById(sec.id)) return;
+      var main = document.querySelector('main'); if(!main) return;
+      var section = document.createElement('section');
+      section.id = sec.id;
+      section.className = 'section';
+      var h2 = document.createElement('h2');
+      h2.id = sec.id + '-title';
+      h2.textContent = sec.title || '\u0642\u0633\u0645 \u062C\u062F\u064A\u062F';
+      section.appendChild(h2);
+      var p = document.createElement('p');
+      p.style.color = '#777';
+      p.style.fontSize = '14px';
+      p.textContent = '\u0627\u0644\u0645\u062D\u062A\u0648\u0649 \u0627\u0644\u0630\u064A \u062A\u0636\u064A\u0641\u0647 \u0645\u0646 \u0644\u0648\u062D\u0629 \u0627\u0644\u0625\u062F\u0627\u0631\u0629 \u0633\u064A\u0638\u0647\u0631 \u0647\u0646\u0627.';
+      section.appendChild(p);
+      var about = main.querySelector('#about');
+      if(about) main.insertBefore(section, about); else main.appendChild(section);
+    }
+    function ensureOption(sec){
+      var sel = document.getElementById('adminTopic'); if(!sel || !sec) return;
+      var val = sec.id + '-title';
+      if(sel.querySelector('option[value="'+CSS.escape(val)+'"]')) return;
+      var opt = document.createElement('option');
+      opt.value = val; opt.textContent = sec.title || '\u0642\u0633\u0645 \u062C\u062F\u064A\u062F';
+      var about = sel.querySelector('option[value="about-title"]');
+      if(about) sel.insertBefore(opt, about); else sel.appendChild(opt);
+    }
+    function renderAll(){ getList().forEach(function(sec){ ensureSection(sec); ensureOption(sec); }); }
+    var btn = document.getElementById('addSectionBtn');
+    if(btn){ btn.addEventListener('click', function(){
+      var title = prompt('\u0627\u0633\u0645 \u0627\u0644\u0642\u0633\u0645 \u0627\u0644\u062C\u062F\u064A\u062F:');
+      if(!title || !title.trim()) return;
+      var sec = { id: slug(title), title: title.trim() };
+      var list = getList(); list.push(sec); saveList(list);
+      ensureSection(sec); ensureOption(sec);
+      alert('\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0642\u0633\u0645.');
+    }); }
+    renderAll();
+  })();
+  (function(){
+    const el = document.getElementById('headerDateTime');
+    if(!el) return;
+    function pad(n){ return String(n).padStart(2,'0'); }
+    function tick(){
+      const d = new Date();
+      const date = d.toLocaleDateString('en-GB');
+      const time = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+      el.textContent = date + ' | ' + time;
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+  // --- Copy link for topics (safe) ---
+  (function(){
+    function stableId(str){ var h=0; str=String(str||''); for(var i=0;i<str.length;i++){ h=((h<<5)-h)+str.charCodeAt(i); h|=0; } return 't'+Math.abs(h).toString(36); }
+    function getUrlFor(el){
+      var target = el.closest('[data-entry-id]') || el.closest('.card') || el.closest('.poem-card') || el;
+      if(target && !target.id){
+        var t = target.querySelector('h3,h4,h5,.poem-title') || target.closest('section')?.querySelector('h2,h3,h4');
+        var b = target.querySelector('.poem-body') || target.querySelector('p');
+        var baseText = ((t && t.textContent) || '') + '|' + (((b && b.textContent) || target.textContent || '')).slice(0,80);
+        target.id = 'topic-' + stableId(baseText);
+      }
+      var id = target && target.id ? target.id : (el.closest('section[id]') ? el.closest('section[id]').id : '');
+      var base = (window.location.origin && window.location.origin !== 'null') ? (window.location.origin + window.location.pathname) : window.location.href.split('#')[0];
+      return id ? (base + '#' + encodeURIComponent(id)) : base;
+    }
+    async function copyTopicLink(title, el){
+      var url = getUrlFor(el);
+      var text = (title||'') + '\n' + url;
+      try { await navigator.clipboard.writeText(text); alert('\u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0627\u0644\u0631\u0627\u0628\u0637 \u2705'); }
+      catch(e){ var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); alert('\u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0627\u0644\u0631\u0627\u0628\u0637 \u2705'); }catch(err){ prompt('Copy:', text); } ta.remove(); }
+    }
+    function attach(){
+      document.querySelectorAll('main .card, main .poem-card').forEach(function(card){
+        if(card.closest('#adminModal') || card.closest('.modal')) return;
+        if(card.querySelector('.share-topic-btn')) { var b=card.querySelector('.share-topic-btn'); b.textContent='\u0646\u0633\u062E \u0627\u0644\u0631\u0627\u0628\u0637'; return; }
+        var titleEl = card.querySelector('h3,h4,h5,.poem-title') || card.closest('section')?.querySelector('h2,h3,h4');
+        var title = titleEl ? titleEl.textContent.trim() : document.title;
+        var btn = document.createElement('button');
+        btn.type='button'; btn.className='share-topic-btn'; btn.textContent='\u0646\u0633\u062E \u0627\u0644\u0631\u0627\u0628\u0637';
+        btn.addEventListener('click', function(e){ e.stopPropagation(); copyTopicLink(title, card); });
+        card.appendChild(btn);
+      });
+    }
+    attach();
+    setTimeout(attach, 1500);
+  })();
+  // --- Poem read-details button (safe) ---
+  (function(){
+    function enhance(){
+      document.querySelectorAll('.poem-card').forEach(function(card){
+        if(card.closest('#adminModal') || card.closest('.modal')) return;
+        if(card.querySelector('.read-details-btn')) return;
+        var body = card.querySelector('.poem-body');
+        if(!body) return;
+        var btn = document.createElement('button');
+        btn.type='button'; btn.className='read-details-btn'; btn.style.marginTop='8px';
+        btn.textContent = '\u0627\u0642\u0631\u0623 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644';
+        btn.addEventListener('click', function(e){
+          e.stopPropagation();
+          var open = !card.classList.contains('open');
+          card.classList.toggle('open', open);
+          btn.textContent = open ? '\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644' : '\u0627\u0642\u0631\u0623 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644';
+        });
+        body.insertAdjacentElement('beforebegin', btn);
+      });
+    }
+    enhance(); setTimeout(enhance,1500);
+  })();
+  (function(){
+    function ensureAbout(){
+      var sel=document.getElementById('adminTopic'); if(!sel) return;
+      if(sel.querySelector('option[value="about-title"]')) return;
+      var opt=document.createElement('option'); opt.value='about-title'; opt.innerHTML='&#x645;&#x646; &#x646;&#x62D;&#x646;';
+      sel.appendChild(opt);
+    }
+    ensureAbout();
+    setInterval(ensureAbout, 1500);
+  })();
+  (function(){
+    var toggle = document.getElementById('settingsToggle');
+    var panel = document.getElementById('settingsPanel');
+    if(toggle && panel){
+      toggle.addEventListener('click', function(e){ e.stopPropagation(); panel.classList.toggle('open'); panel.setAttribute('aria-hidden', panel.classList.contains('open') ? 'false':'true'); });
+      document.addEventListener('click', function(e){ if(!panel.contains(e.target) && e.target !== toggle){ panel.classList.remove('open'); panel.setAttribute('aria-hidden','true'); } });
+    }
+    var KEY='taqaf_font_scale';
+    function applyScale(s){ s=Math.max(85,Math.min(150,Number(s)||100)); document.body.style.fontSize = (18 * s/100) + 'px'; var lbl=document.getElementById('fontSizeLabel'); if(lbl) lbl.textContent = s+'%'; try{localStorage.setItem(KEY,String(s));}catch(e){} }
+    var saved = 100; try{ saved = Number(localStorage.getItem(KEY)||100); }catch(e){}
+    applyScale(saved);
+    var dec=document.getElementById('fontDecrease'); var inc=document.getElementById('fontIncrease');
+    if(dec) dec.addEventListener('click', function(){ applyScale((Number(localStorage.getItem(KEY)||100)||100)-10); });
+    if(inc) inc.addEventListener('click', function(){ applyScale((Number(localStorage.getItem(KEY)||100)||100)+10); });
+  })();
+  (function(){
+    document.querySelectorAll('.settings-row').forEach(function(row){
+      var buttons = row.querySelectorAll('button');
+      if(buttons.length !== 1) return;
+      row.style.cursor='pointer';
+      row.addEventListener('click', function(e){
+        if(e.target.closest('button') || e.target.closest('select') || e.target.closest('input')) return;
+        var btn = row.querySelector('button');
+        if(btn) btn.click();
+      });
+    });
+  })();
+  (function(){
+    var sel=document.getElementById('adminTopic');
+    if(!sel) return;
+    var defaultHTML = sel.innerHTML;
+    function ensureOptions(){
+      var s=document.getElementById('adminTopic'); if(!s) return;
+      if(s.options.length < 5){ s.innerHTML = defaultHTML; }
+      // ensure about
+      if(!s.querySelector('option[value="about-title"]')){
+        var opt=document.createElement('option'); opt.value='about-title'; opt.innerHTML='&#x645;&#x646; &#x646;&#x62D;&#x646;'; s.appendChild(opt);
+      }
+      // ensure custom sections
+      try {
+        var list = JSON.parse(localStorage.getItem('taqaf_custom_sections')||'[]');
+        (Array.isArray(list)?list:[]).forEach(function(sec){
+          if(!sec||!sec.id) return;
+          var val = sec.id+'-title';
+          if(s.querySelector('option[value="'+CSS.escape(val)+'"]')) return;
+          var opt=document.createElement('option'); opt.value=val; opt.textContent=sec.title||'قسم';
+          var about=s.querySelector('option[value="about-title"]');
+          if(about) s.insertBefore(opt,about); else s.appendChild(opt);
+        });
+      } catch(e){}
+    }
+    ensureOptions();
+    setInterval(ensureOptions, 1500);
+  })();</script>
 
 
 </body>

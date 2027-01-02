@@ -1450,6 +1450,20 @@
   </div>
 </footer>
 
+<!-- Firebase shared sync -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  window.FIREBASE_CONFIG = {
+    apiKey: "AIzaSyB9p7QLK8JLcirSEfIT0dmU6Tf2SoPjdWk",
+    authDomain: "thakefnafsak-3efc3.firebaseapp.com",
+    databaseURL: "https://thakefnafsak-3efc3-default-rtdb.firebaseio.com",
+    projectId: "thakefnafsak-3efc3",
+    storageBucket: "thakefnafsak-3efc3.firebasestorage.app",
+    messagingSenderId: "334511124120",
+    appId: "1:334511124120:web:c2623912becd0e9e68eaed"
+  };
+</script>
 <script>
   (function () {
     let currentLang = 'ar';
@@ -1819,6 +1833,18 @@
       }
     });
 
+    const CLOUD = (function(){
+      const cfg = window.FIREBASE_CONFIG || {};
+      const ok = !!(window.firebase && cfg.apiKey && cfg.databaseURL);
+      let db = null;
+      if(ok){ try { if(!firebase.apps.length) firebase.initializeApp(cfg); db = firebase.database(); } catch(e){ db=null; } }
+      return {
+        ok: !!db,
+        listen(path, cb){ if(!db) return; try { db.ref(path).on('value', function(snap){ cb(snap.val()); }); } catch(e){} },
+        write(path, val){ if(!db) return Promise.resolve(); try { return db.ref(path).set(val); } catch(e){ return Promise.resolve(); } }
+      };
+    })();
+
     function getAdminEntries() {
       try {
         return JSON.parse(localStorage.getItem(ADMIN_STORAGE_KEY) || '[]');
@@ -1829,13 +1855,14 @@
     function saveAdminEntries(entries) {
       try {
         localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(entries));
-        return true;
       } catch (e) {
         alert(currentLang === 'ar'
-          ? 'تعذر الحفظ. قد تكون الصورة كبيرة جداً. جرّب صورة أصغر أو احذف الصورة.'
+          ? 'تعذر الحفظ. قد تكون الصورة كبيرة جداً. جرّب صورة أصغر أو احذفها.'
           : 'Could not save. The image may be too large. Try a smaller image or remove it.');
         return false;
       }
+      if (CLOUD.ok) CLOUD.write('adminEntries', entries);
+      return true;
     }
 
     function normalizeTopicId(topicId) {
@@ -2101,6 +2128,23 @@
       entries.forEach(insertEntryElement);
       applyPoemCategoryFilters();
       if(typeof refreshSidebar==='function') refreshSidebar();
+    }
+    window.renderAdminEntries = renderAdminEntries;
+    window.CLOUD_SYNC = CLOUD;
+    if (CLOUD && CLOUD.ok) {
+      var _adminCloudGot = false;
+      CLOUD.listen('adminEntries', function(val){
+        _adminCloudGot = true;
+        if(Array.isArray(val)){
+          try { localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(val)); } catch(e){} 
+          try { renderAdminEntries(); } catch(e){} 
+        } else {
+          try {
+            var local = JSON.parse(localStorage.getItem(ADMIN_STORAGE_KEY)||'[]');
+            if(Array.isArray(local) && local.length>0) CLOUD.write('adminEntries', local);
+          } catch(e){}
+        }
+      });
     }
 
     function deleteEntry(id) {
@@ -3363,7 +3407,7 @@
   (function(){
     var KEY = 'taqaf_custom_sections';
     function getList(){ try { var p = JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(p)?p:[]; } catch(e){ return []; } }
-    function saveList(list){ try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){} }
+    function saveList(list){ try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){} if(window.CLOUD_SYNC && window.CLOUD_SYNC.ok) window.CLOUD_SYNC.write('customSections', list); }
     function slug(s){ return 'custom-' + String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40) + '-' + Date.now().toString(36).slice(-4); }
     function ensureSection(sec){
       if(!sec || !sec.id) return;
@@ -3393,7 +3437,7 @@
       var about = sel.querySelector('option[value="about-title"]');
       if(about) sel.insertBefore(opt, about); else sel.appendChild(opt);
     }
-    function renderAll(){ getList().forEach(function(sec){ ensureSection(sec); ensureOption(sec); }); if(typeof renderAdminEntries==='function'){ try{ renderAdminEntries(); }catch(e){} } }
+    function renderAll(){ getList().forEach(function(sec){ ensureSection(sec); ensureOption(sec); }); if(typeof window.renderAdminEntries==='function'){ try{ window.renderAdminEntries(); }catch(e){} } else if(typeof renderAdminEntries==='function'){ try{ renderAdminEntries(); }catch(e){} } }
     var btn = document.getElementById('addSectionBtn');
     if(btn){ btn.addEventListener('click', function(){
       var title = prompt('\u0627\u0633\u0645 \u0627\u0644\u0642\u0633\u0645 \u0627\u0644\u062C\u062F\u064A\u062F:');
@@ -3401,10 +3445,20 @@
       var sec = { id: slug(title), title: title.trim() };
       var list = getList(); list.push(sec); saveList(list);
       ensureSection(sec); ensureOption(sec);
-      if(typeof renderAdminEntries==='function'){ try{ renderAdminEntries(); }catch(e){} }
+      if(typeof window.renderAdminEntries==='function'){ try{ window.renderAdminEntries(); }catch(e){} } else if(typeof renderAdminEntries==='function'){ try{ renderAdminEntries(); }catch(e){} }
       alert('\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0642\u0633\u0645.');
     }); }
     renderAll();
+    if(window.CLOUD_SYNC && window.CLOUD_SYNC.ok){
+      window.CLOUD_SYNC.listen('customSections', function(val){
+        if(Array.isArray(val)){
+          try { localStorage.setItem(KEY, JSON.stringify(val)); } catch(e){}
+          renderAll();
+        } else {
+          try { var local = JSON.parse(localStorage.getItem(KEY)||'[]'); if(Array.isArray(local) && local.length>0) window.CLOUD_SYNC.write('customSections', local); } catch(e){}
+        }
+      });
+    }
   })();
   (function(){
     const el = document.getElementById('headerDateTime');

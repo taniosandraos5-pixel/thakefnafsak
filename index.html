@@ -3482,7 +3482,7 @@
       if(target && !target.id){
         var t = target.querySelector('h3,h4,h5,.poem-title') || target.closest('section')?.querySelector('h2,h3,h4');
         var b = target.querySelector('.poem-body') || target.querySelector('p');
-        var baseText = ((t && t.textContent) || '') + '|' + (((b && b.textContent) || target.textContent || '')).slice(0,80);
+        var baseText = ((t && t.textContent) || '').trim() + '|' + (((b && b.textContent) || '').trim()).slice(0,120);
         target.id = 'topic-' + stableId(baseText);
       }
       var id = target && target.id ? target.id : (el.closest('section[id]') ? el.closest('section[id]').id : '');
@@ -3500,7 +3500,7 @@
       if(target.id) return target.id;
       var titleEl = card.querySelector('h3,h4,h5,.poem-title') || (card.closest('section') ? card.closest('section').querySelector('h2,h3,h4') : null);
       var bodyEl = card.querySelector('.poem-body') || card.querySelector('p');
-      var baseText = ((titleEl && titleEl.textContent) || '') + '|' + (((bodyEl && bodyEl.textContent) || card.textContent || '')).slice(0,80);
+      var baseText = ((titleEl && titleEl.textContent) || '').trim() + '|' + (((bodyEl && bodyEl.textContent) || '').trim()).slice(0,120);
       target.id = 'topic-' + stableId(baseText);
       return target.id;
     }

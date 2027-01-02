@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="q7Y16fhD8K2ehX2xu1vB0Q4Xz0L6mCPQm1kYYM56jvA">
-  <title>thakefnafsak - مجلة منوعة</title>
+  <title>مجلة فسيفساء</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -32,16 +32,19 @@
     .section-head p{margin:0;color:var(--muted);font-size:14px}
     .hero{display:grid;grid-template-columns:1.35fr .95fr;gap:28px;background:#fff;border:1px solid var(--line);padding:18px}
     .hero-media{min-height:420px;background:#ddd;position:relative;overflow:hidden}
-    .hero-media img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+    .hero-media img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:0;transition:opacity 1s ease;transform:scale(1.03)}
+.hero-media img.active{opacity:1}
+.hero-media .hero-overlay{position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,.35), rgba(0,0,0,.05));z-index:2}
+.hero-media .placeholder{z-index:3}
     .hero-media .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#777;font-size:20px;padding:20px;text-align:center}
     .hero-body{display:flex;flex-direction:column;justify-content:center;padding:10px 6px}
     .kicker{color:var(--accent);font-size:13px;font-weight:800;margin-bottom:10px}
     .hero h1{margin:0 0 14px;font-size:42px;line-height:1.35}
     .hero .excerpt{color:#444;font-size:18px;margin:0 0 16px}
     .meta{color:#777;font-size:13px;display:flex;gap:10px;flex-wrap:wrap}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-    .card{background:#fff;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;min-height:100%}
-    .card-media{aspect-ratio:4/3;background:#e7e7e2;position:relative;overflow:hidden}
+    .grid{display:grid;grid-template-columns:1fr;gap:22px}
+    .card{background:#fff;border:1px solid var(--line);overflow:hidden;display:grid;grid-template-columns:320px 1fr;min-height:100%}
+    .card-media{min-height:220px;background:#e7e7e2;position:relative;overflow:hidden}
     .card-media img{width:100%;height:100%;object-fit:cover}
     .card-media .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#888;font-size:14px;padding:10px;text-align:center}
     .card-body{padding:16px 16px 18px}
@@ -67,13 +70,16 @@
     .admin-item .s{color:#777;font-size:12px}
     .small{font-size:12px;color:#777}
     .danger{background:#fff;color:#b33;border-color:#e3bcbc}
-    @media (max-width: 980px){.hero{grid-template-columns:1fr}.hero-media{min-height:300px}.grid{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:34px}}
-    @media (max-width: 640px){.grid{grid-template-columns:1fr}.brand{font-size:28px}.section-head h2{font-size:28px}.hero h1{font-size:30px}.topbar{padding:10px 14px}.nav,.wrap{padding-left:14px;padding-right:14px}}
+    .post-content p{margin:0 0 16px}
+    .post-content img{width:100%;max-height:560px;object-fit:cover;border-radius:8px;margin:10px 0 18px;border:1px solid #eee}
+    .card{cursor:pointer}
+    @media (max-width: 980px){.hero{grid-template-columns:1fr}.hero-media{min-height:300px}.grid{grid-template-columns:1fr}.hero h1{font-size:34px}.card{grid-template-columns:1fr}.card-media{min-height:240px}}
+    @media (max-width: 640px){.grid{grid-template-columns:1fr}.brand{font-size:28px}.section-head h2{font-size:28px}.hero h1{font-size:30px}.topbar{padding:10px 14px}.nav,.wrap{padding-left:14px;padding-right:14px}.card{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">thakefnafsak<span>.</span></div>
+    <div class="brand">مجلة فسيفساء<span>.</span></div>
     <div class="top-actions">
       <button class="btn" id="loginBtn" type="button">دخول الإدارة</button>
       <button class="btn primary" id="adminBtn" type="button" style="display:none">لوحة الإدارة</button>
@@ -87,7 +93,7 @@
   <main class="wrap" id="home">
     <div class="section-head">
       <div>
-        <p class="kicker">مجلة منوعة</p>
+        <p class="kicker">تنوّع يكمّل الصورة</p>
         <h2 id="sectionTitle">آخر المواضيع</h2>
       </div>
       <p id="sectionCount"></p>
@@ -97,9 +103,9 @@
       <div class="hero-media" id="heroMedia"><div class="placeholder">أضف أول موضوع من لوحة الإدارة</div></div>
       <div class="hero-body">
         <div class="kicker" id="heroKicker">موضوع مميز</div>
-        <h1 id="heroTitle">مرحباً بك في thakefnafsak</h1>
+        <h1 id="heroTitle">مرحباً بك في مجلة فسيفساء</h1>
         <p class="excerpt" id="heroExcerpt">هنا مساحة لمقالات ومواضيع منوعة. يمكنك إضافة المواضيع والأقسام الجديدة من لوحة الإدارة.</p>
-        <div class="meta" id="heroMeta"><span>مجلة منوعة</span></div>
+        <div class="meta" id="heroMeta"><span>فسيفساء</span></div>
       </div>
     </section>
 
@@ -114,8 +120,8 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <div>© 2026 thakefnafsak</div>
-      <div>مجلة منوعة</div>
+      <div>© 2026 مجلة فسيفساء</div>
+      <div>تنوّع يكمّل الصورة</div>
     </div>
   </footer>
 
@@ -143,7 +149,7 @@
       </div>
       <div class="field"><label>عنوان الموضوع</label><input id="postTitle" type="text" placeholder="اكتب عنوان الموضوع"></div>
       <div class="field"><label>نص الموضوع</label><textarea id="postBody" placeholder="اكتب نص الموضوع"></textarea></div>
-      <div class="field"><label>صورة (اختياري)</label><input id="postImage" type="file" accept="image/*"></div>
+      <div class="field"><label>صور الموضوع (اختياري - يمكنك اختيار أكثر من صورة)</label><input id="postImage" type="file" accept="image/*" multiple></div><p class="small">إذا اخترت أكثر من صورة، ستُعرض الصور بين الفقرات داخل الموضوع.</p>
       <div class="row">
         <button class="btn primary" id="savePostBtn" type="button">نشر الموضوع</button>
         <button class="btn" id="newSectionBtn" type="button">+ إضافة قسم جديد</button>
@@ -157,6 +163,19 @@
       </div>
     </div>
   </div>
+  <!-- Post Modal -->
+  <div class="modal" id="postModal">
+    <div class="modal-box" style="width:min(980px,100%);">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <div class="kicker" id="postModalKicker"></div>
+        <button class="btn" id="postModalClose" type="button">إغلاق</button>
+      </div>
+      <h1 id="postModalTitle" style="margin:0 0 10px;font-size:38px;line-height:1.4;"></h1>
+      <div class="meta" id="postModalMeta" style="margin-bottom:18px;"></div>
+      <div id="postModalContent" style="font-size:18px;line-height:2;color:#333;"></div>
+    </div>
+  </div>
+
   <!-- Firebase -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -180,6 +199,7 @@
     const ADMIN_KEY = 'mag_admin_logged';
 
     const defaultSections = [
+      {id:'celeb', name:'أخبار المشاهير'},
       {id:'culture', name:'ثقافة ومجتمع'},
       {id:'tech', name:'علوم وتكنولوجيا'},
       {id:'economy', name:'اقتصاد وأعمال'},
@@ -259,13 +279,57 @@
       sections.forEach(sec => navInner.appendChild(make(sec.name, sec.id, currentFilter===sec.id)));
     }
 
+    function openPost(id){
+      const p = posts.find(x=>x.id===id);
+      if(!p) return;
+      postModalKicker.textContent = sectionName(p.sectionId);
+      postModalTitle.textContent = p.title || 'بدون عنوان';
+      postModalMeta.innerHTML = '<span>'+esc(fmtDate(p.createdAt))+'</span>';
+      const images = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+      const parts = String(p.body||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+      const paras = parts.length ? parts : String(p.body||'').split(/\n/).map(s=>s.trim()).filter(Boolean);
+      let html = '<div class="post-content">';
+      let imgIndex = 0;
+      paras.forEach((para, i)=>{
+        html += '<p>'+esc(para).replace(/\n/g,'<br>')+'</p>';
+        if(images[imgIndex]){
+          html += '<img src="'+images[imgIndex]+'" alt="">';
+          imgIndex++;
+        }
+      });
+      while(images[imgIndex]){
+        html += '<img src="'+images[imgIndex]+'" alt="">';
+        imgIndex++;
+      }
+      if(!paras.length && !images.length){ html += '<p></p>'; }
+      html += '</div>';
+      postModalContent.innerHTML = html;
+      postModal.classList.add('show');
+    }
+    postModalClose.addEventListener('click', ()=>postModal.classList.remove('show'));
+    postModal.addEventListener('click', (e)=>{ if(e.target.id==='postModal') postModal.classList.remove('show'); });
+
+    let heroTimer = null;
+    function stopHeroSlider(){ if(heroTimer){ clearInterval(heroTimer); heroTimer=null; } }
+    function startHeroSlider(){
+      stopHeroSlider();
+      const imgs = heroMedia.querySelectorAll('img');
+      if(imgs.length < 2) return;
+      let idx = 0;
+      heroTimer = setInterval(()=>{
+        imgs[idx].classList.remove('active');
+        idx = (idx + 1) % imgs.length;
+        imgs[idx].classList.add('active');
+      }, 3500);
+    }
+
     function render(){
       const list = getFiltered();
       sectionTitle.textContent = currentFilter==='all' ? 'آخر المواضيع' : sectionName(currentFilter);
       sectionCount.textContent = list.length ? (list.length + ' موضوع') : '';
       if(list.length === 0){
         heroMedia.innerHTML = '<div class="placeholder">لا يوجد مواضيع بعد. أضف موضوعاً من لوحة الإدارة.</div>';
-        heroKicker.textContent = currentFilter==='all' ? 'مجلة منوعة' : sectionName(currentFilter);
+        heroKicker.textContent = currentFilter==='all' ? 'فسيفساء' : sectionName(currentFilter);
         heroTitle.textContent = 'لا يوجد موضوع بعد';
         heroExcerpt.textContent = 'عند إضافة أول موضوع سيظهر هنا بشكل بارز.';
         heroMeta.innerHTML = '<span>—</span>';
@@ -275,24 +339,34 @@
       }
       emptyState.style.display = 'none';
       const [first, ...rest] = list;
-      heroMedia.innerHTML = first.image ? '<img src="'+first.image+'" alt="">' : '<div class="placeholder">بدون صورة</div>';
+      const heroImages = list.filter(p=>p.image).map(p=>p.image).slice(0,6);
+      if(heroImages.length){
+        heroMedia.innerHTML = heroImages.map((src,i)=>'<img src="'+src+'" alt="" class="'+(i===0?'active':'')+'">').join('') + '<div class="hero-overlay"></div>';
+        startHeroSlider();
+      } else {
+        heroMedia.innerHTML = '<div class="placeholder">بدون صورة</div>';
+        stopHeroSlider();
+      }
       heroKicker.textContent = sectionName(first.sectionId);
       heroTitle.textContent = first.title || 'بدون عنوان';
       heroExcerpt.textContent = (first.body||'').slice(0, 220) + (((first.body||'').length>220)?'...':'');
       heroMeta.innerHTML = '<span>'+esc(sectionName(first.sectionId))+'</span><span>•</span><span>'+esc(fmtDate(first.createdAt))+'</span>';
+      hero.onclick = ()=>openPost(first.id);
+      hero.style.cursor='pointer';
 
       postsGrid.innerHTML = '';
       rest.forEach(p => {
         const card = document.createElement('article');
         card.className = 'card';
-        card.innerHTML = `
-          <div class="card-media">${p.image ? '<img src="'+p.image+'" alt="">' : '<div class="ph">بدون صورة</div>'}</div>
+        card.innerHTML = 
+          <div class="card-media"></div>
           <div class="card-body">
-            <div class="kicker">${esc(sectionName(p.sectionId))}</div>
-            <h3>${esc(p.title||'بدون عنوان')}</h3>
-            <p>${esc((p.body||'').slice(0,140))}${(p.body||'').length>140?'...':''}</p>
-            <div class="meta"><span>${esc(fmtDate(p.createdAt))}</span></div>
-          </div>`;
+            <div class="kicker"></div>
+            <h3></h3>
+            <p></p>
+            <div class="meta"><span></span></div>
+          </div>;
+        card.addEventListener('click', ()=>openPost(p.id));
         postsGrid.appendChild(card);
       });
       if(rest.length===0){
@@ -391,17 +465,24 @@
         reader.readAsDataURL(file);
       });
     }
+    async function readImageFiles(fileList){
+      const files = Array.from(fileList || []).slice(0,8);
+      const out = [];
+      for(const f of files){ out.push(await readImageFile(f)); }
+      return out.filter(Boolean);
+    }
 
     $('savePostBtn').addEventListener('click', async ()=>{
       if(!isAdmin) return alert('سجّل دخول الإدارة أولاً');
       const title = $('postTitle').value.trim();
       const body = $('postBody').value.trim();
       const sectionId = $('postSection').value || (sections[0] && sections[0].id) || 'misc';
-      const file = $('postImage').files && $('postImage').files[0];
+      const files = postImage.files || [];
       if(!title || !body) return alert('اكتب العنوان ونص الموضوع');
-      $('adminStatus').textContent = 'جاري الحفظ...';
-      const image = await readImageFile(file);
-      const post = { id: uid(), title, body, sectionId, image, createdAt: new Date().toISOString() };
+      adminStatus.textContent = 'جاري الحفظ...';
+      const images = await readImageFiles(files);
+      const image = images[0] || '';
+      const post = { id: uid(), title, body, sectionId, image, images, createdAt: new Date().toISOString() };
       posts.push(post);
       saveLocal(); pushCloud();
       $('postTitle').value=''; $('postBody').value=''; $('postImage').value='';

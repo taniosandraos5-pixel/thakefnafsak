@@ -160,6 +160,11 @@
         <div class="row" style="margin-top:8px;">
           <button class="btn" id="saveTickerBtn" type="button">حفظ الشريط</button>
         </div>
+        <div class="field" style="margin-top:10px;">
+          <label>سرعة شريط الأخبار</label>
+          <input id="tickerSpeed" type="range" min="10" max="60" value="28">
+          <div class="small">10 = أسرع ، 60 = أبطأ</div>
+        </div>
       </div>
       <p class="small" id="adminStatus" style="margin-top:10px;"></p>
       <div class="admin-list"><h4 style="margin:0 0 10px;">المواضيع المنشورة</h4><div id="adminPosts"></div></div>
@@ -337,7 +342,16 @@
     });
 
     const TICKER_KEY = 'mag_ticker';
+    const TICKER_SPEED_KEY = 'mag_ticker_speed';
     let tickerItems = (function(){ try { const v = JSON.parse(localStorage.getItem(TICKER_KEY)||'null'); return Array.isArray(v)?v:[]; } catch(e){ return []; } })();
+    function applyTickerSpeed(sec){
+      sec = Math.max(10, Math.min(60, Number(sec)||28));
+      const track = tickerTrack;
+      if(track) track.style.animationDuration = sec + 's';
+      const inp = tickerSpeed;
+      if(inp) inp.value = String(sec);
+      try { localStorage.setItem(TICKER_SPEED_KEY, String(sec)); } catch(e){}
+    }
     function saveTickerItems(items){
       tickerItems = items;
       try { localStorage.setItem(TICKER_KEY, JSON.stringify(items)); } catch(e){}
@@ -625,6 +639,9 @@
         setTimeout(function(){ adminStatus.textContent=''; }, 2000);
       }
     });
+    document.addEventListener('input', function(e){
+      if(e.target && e.target.id==='tickerSpeed'){ applyTickerSpeed(e.target.value); }
+    });
     if(db){
       cloudListen('mag_ticker', function(val){
         if(Array.isArray(val)){
@@ -646,6 +663,7 @@
     render();
     renderAdminList();
     updateAdminUi();
+    applyTickerSpeed((function(){ try{return localStorage.getItem(TICKER_SPEED_KEY)||28;}catch(e){return 28;} })());
     openPostFromHash();
     setTimeout(openPostFromHash, 1200);
     setTimeout(openPostFromHash, 2500);

@@ -125,7 +125,10 @@
     <div class="modal-box" style="width:min(980px,100%);">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
         <div class="kicker" id="postModalKicker"></div>
-        <button class="btn" id="postModalClose" type="button">إغلاق</button>
+        <div class="row">
+          <button class="btn" id="postShareBtn" type="button">مشاركة</button>
+          <button class="btn" id="postModalClose" type="button">إغلاق</button>
+        </div>
       </div>
       <h1 id="postModalTitle" style="margin:0 0 10px;font-size:38px;line-height:1.4;"></h1>
       <div class="meta" id="postModalMeta" style="margin-bottom:18px;"></div>
@@ -172,6 +175,8 @@
     if(!Array.isArray(posts)) posts = [];
     if(!Array.isArray(sections) || sections.length === 0) sections = defaultSections.slice();
     let currentFilter = 'all';
+    let currentOpenPostId = null;
+    let hashOpened = false;
     let isAdmin = localStorage.getItem(ADMIN_KEY) === '1';
     let editingPostId = null;
 
@@ -237,6 +242,8 @@
     function openPost(id){
       const p = posts.find(function(x){ return x.id===id; });
       if(!p) return;
+      currentOpenPostId = p.id;
+      try { history.replaceState(null,'','#post='+encodeURIComponent(p.id)); } catch(e){}
       postModalKicker.textContent = sectionName(p.sectionId);
       postModalTitle.textContent = p.title || 'بدون عنوان';
       postModalMeta.innerHTML = '<span>'+esc(fmtDate(p.createdAt))+'</span><span>•</span><span>'+esc(sectionName(p.sectionId))+'</span>';
@@ -257,9 +264,27 @@
       postModalBody.style.whiteSpace = 'normal';
       postModal.classList.add('show');
     }    window.openPost = openPost;
+    function closePostModal(){
+      postModal.classList.remove('show');
+      currentOpenPostId = null;
+      try { history.replaceState(null,'', location.pathname + location.search); } catch(e){}
+    }
     document.addEventListener('click', function(e){
-      if(e.target && e.target.id==='postModalClose') postModal.classList.remove('show');
-      if(e.target && e.target.id==='postModal') postModal.classList.remove('show');
+      if(e.target && e.target.id==='postModalClose') closePostModal();
+      if(e.target && e.target.id==='postModal') closePostModal();
+      if(e.target && e.target.id==='postShareBtn'){
+        const p = posts.find(function(x){ return x.id===currentOpenPostId; });
+        if(!p) return;
+        const url = (location.origin && location.origin!=='null' ? (location.origin + location.pathname) : location.href.split('#')[0]) + '#post=' + encodeURIComponent(p.id);
+        const text = (p.title||'موضوع') + '\n' + url;
+        if(navigator.share){
+          navigator.share({title:p.title||'موضوع', text:p.title||'', url:url}).catch(function(){});
+        } else if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){ alert('تم نسخ الرابط ✅'); }).catch(function(){ prompt('انسخ الرابط:', url); });
+        } else {
+          prompt('انسخ الرابط:', url);
+        }
+      }
     });
 
     function renderTicker(){
@@ -491,12 +516,24 @@
       setTimeout(function(){ $('adminStatus').textContent=''; }, 2000);
     });
 
+    function openPostFromHash(){
+      if(hashOpened) return;
+      const m = (location.hash||'').match(/^#post=(.+)$/);
+      if(!m) return;
+      const id = decodeURIComponent(m[1]);
+      const p = posts.find(function(x){ return x.id===id; });
+      if(p){ hashOpened = true; openPost(id); }
+    }
+
     // Init
     renderNav();
     renderSectionSelect();
     render();
     renderAdminList();
     updateAdminUi();
+    openPostFromHash();
+    setTimeout(openPostFromHash, 1200);
+    setTimeout(openPostFromHash, 2500);
   })();
   </script>
 </body>

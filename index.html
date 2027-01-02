@@ -149,7 +149,7 @@
       </div>
       <div class="field"><label>عنوان الموضوع</label><input id="postTitle" type="text" placeholder="اكتب عنوان الموضوع"></div>
       <div class="field"><label>نص الموضوع</label><textarea id="postBody" placeholder="اكتب نص الموضوع"></textarea></div>
-      <div class="field"><label>صور الموضوع (اختياري - يمكنك اختيار أكثر من صورة)</label><input id="postImage" type="file" accept="image/*" multiple></div><p class="small">إذا اخترت أكثر من صورة، ستُعرض الصور بين الفقرات داخل الموضوع.</p>
+      <div class="field"><label>صور الموضوع (اختياري - يمكنك اختيار أكثر من صورة)</label><input id="postImage" type="file" accept="image/*" multiple></div><p class="small">الصورة الأولى = صورة الموضوع الرئيسية. باقي الصور بتظهر بين الفقرات.</p>
       <div class="row">
         <button class="btn primary" id="savePostBtn" type="button">نشر الموضوع</button>
         <button class="btn" id="newSectionBtn" type="button">+ إضافة قسم جديد</button>
@@ -256,12 +256,20 @@
 
     if(db){
       cloudListen('mag_posts', function(val){
-        if(Array.isArray(val)){ posts = val; saveLocal(); render(); renderAdminList(); }
-        else if (posts.length>0) { cloudWrite('mag_posts', posts); }
+        if(Array.isArray(val) && val.length){ posts = val; saveLocal(); render(); renderAdminList(); }
+        else if (Array.isArray(val) && val.length===0){
+          // cloud empty: keep local if exists
+          if(posts.length>0) cloudWrite('mag_posts', posts);
+          else { posts = []; saveLocal(); render(); renderAdminList(); }
+        } else if (posts.length>0) { cloudWrite('mag_posts', posts); }
       });
       cloudListen('mag_sections', function(val){
         if(Array.isArray(val) && val.length){ sections = val; saveLocal(); renderNav(); renderSectionSelect(); render(); renderAdminList(); }
-        else if (sections.length>0) { cloudWrite('mag_sections', sections); }
+        else {
+          if(!sections || !sections.length) sections = defaultSections.slice();
+          saveLocal(); renderNav(); renderSectionSelect(); render();
+          if(sections.length>0) cloudWrite('mag_sections', sections);
+        }
       });
     }
     function renderNav(){
@@ -285,20 +293,23 @@
       postModalKicker.textContent = sectionName(p.sectionId);
       postModalTitle.textContent = p.title || 'بدون عنوان';
       postModalMeta.innerHTML = '<span>'+esc(fmtDate(p.createdAt))+'</span>';
-      const images = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+      const allImages = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+      const mainImage = allImages[0] || '';
+      const contentImages = allImages.length > 1 ? allImages.slice(1) : [];
       const parts = String(p.body||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
       const paras = parts.length ? parts : String(p.body||'').split(/\n/).map(s=>s.trim()).filter(Boolean);
       let html = '<div class="post-content">';
+      if(mainImage){ html += '<img src="'+mainImage+'" alt="" style="margin-top:0;">'; }
       let imgIndex = 0;
       paras.forEach((para, i)=>{
         html += '<p>'+esc(para).replace(/\n/g,'<br>')+'</p>';
-        if(images[imgIndex]){
-          html += '<img src="'+images[imgIndex]+'" alt="">';
+        if(contentImages[imgIndex]){
+          html += '<img src="'+contentImages[imgIndex]+'" alt="">';
           imgIndex++;
         }
       });
-      while(images[imgIndex]){
-        html += '<img src="'+images[imgIndex]+'" alt="">';
+      while(contentImages[imgIndex]){
+        html += '<img src="'+contentImages[imgIndex]+'" alt="">';
         imgIndex++;
       }
       if(!paras.length && !images.length){ html += '<p></p>'; }

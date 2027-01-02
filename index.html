@@ -2128,6 +2128,7 @@
       entries.forEach(insertEntryElement);
       applyPoemCategoryFilters();
       if(typeof refreshSidebar==='function') refreshSidebar();
+      if(typeof window.scrollToHashRetry==='function') window.scrollToHashRetry(0);
     }
     window.renderAdminEntries = renderAdminEntries;
     window.CLOUD_SYNC = CLOUD;
@@ -3520,11 +3521,23 @@
       var h = decodeURIComponent((location.hash||'').replace(/^#/, ''));
       if(!h) return;
       var el = document.getElementById(h);
-      if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); el.style.outline='2px solid #d4a017'; setTimeout(function(){ el.style.outline=''; }, 1800); }
+      if(!el) return false;
+      el.scrollIntoView({behavior:'smooth', block:'start'});
+      el.style.outline='2px solid #d4a017';
+      setTimeout(function(){ el.style.outline=''; }, 1800);
+      return true;
     }
+    function scrollToHashRetry(tries){
+      if(scrollToHash()) return;
+      if((tries||0) > 20) return;
+      setTimeout(function(){ scrollToHashRetry((tries||0)+1); }, 400);
+    }
+    window.scrollToHashRetry = scrollToHashRetry;
+    window.addEventListener('hashchange', function(){ attach(); scrollToHashRetry(0); });
     attach();
-    setTimeout(function(){ attach(); scrollToHash(); }, 800);
-    setTimeout(function(){ attach(); scrollToHash(); }, 2000);
+    setTimeout(function(){ attach(); scrollToHashRetry(0); }, 500);
+    setTimeout(function(){ attach(); scrollToHashRetry(0); }, 1500);
+    setTimeout(function(){ attach(); scrollToHashRetry(0); }, 3000);
   })();
   // --- Poem read-details button (safe) ---
   (function(){

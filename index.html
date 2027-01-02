@@ -934,7 +934,7 @@
     body.dark .form-options { color:#d2d7dc; }
     body.dark .scroll-top { box-shadow: 0 8px 20px rgba(0,0,0,0.35); }
       /* --- safe overrides --- */
-    .card img, .poem-card img, .item img, .subtopic-panel img, .custom-admin-card img, .entry-details-body img { width:100%; max-width:100%; aspect-ratio:1/1; object-fit:cover; display:block; border-radius:8px; }
+    .card img, .poem-card img, .item img, .subtopic-panel img, .custom-admin-card img, .entry-details-body img { width:100%; max-width:320px; aspect-ratio:1/1; object-fit:cover; display:block; border-radius:8px; margin:8px auto; }
     .lebanon-flag-gif { width:auto !important; aspect-ratio:auto !important; object-fit:contain !important; }
     .settings-panel { display:none; position:absolute; top:calc(100% + 10px); right:0; min-width:240px; background:#fff; color:#222; border:1px solid #d8dee5; border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.16); padding:12px; z-index:1300; }
     .settings-panel.open { display:block; }
@@ -1862,6 +1862,10 @@
 
     let editingEntryId = null;
 
+    function formatEntryDate(iso){
+      if(!iso) return '';
+      try { var d=new Date(iso); if(isNaN(d.getTime())) return ''; return d.toLocaleDateString(currentLang==='ar'?'ar-LB':'en-GB', {year:'numeric',month:'2-digit',day:'2-digit'}); } catch(e){ return ''; }
+    }
     function createEntryElement(entry) {
       const meta = topicMeta(entry.topicId);
       if (!meta) return null;
@@ -1890,9 +1894,17 @@
         wrapper.className = 'item custom-admin-card';
         const h4 = document.createElement('h4');
         h4.textContent = entry.title || (currentLang === 'ar' ? 'معلومة جديدة' : 'New info');
+        wrapper.appendChild(h4);
+        if (entry.image) {
+          const img = document.createElement('img');
+          img.src = entry.image;
+          img.alt = entry.title || '';
+          img.loading = 'lazy';
+          img.style.width='100%'; img.style.maxWidth='320px'; img.style.aspectRatio='1/1'; img.style.objectFit='cover'; img.style.borderRadius='8px'; img.style.margin='8px auto'; img.style.display='block';
+          wrapper.appendChild(img);
+        }
         const p = document.createElement('p');
         p.textContent = entry.text;
-        wrapper.appendChild(h4);
         wrapper.appendChild(p);
         wrapper.appendChild(actions);
         return { el: wrapper, container: meta.container, type: 'grid' };
@@ -1962,17 +1974,56 @@
         return { el: wrapper, heading: meta.heading, type: 'poem' };
       } else {
         wrapper.className = 'card custom-admin-card';
-        if (entry.title) {
+        wrapper.style.overflow = 'hidden';
+        if (entry.image) {
+          const media = document.createElement('div');
+          media.style.position='relative';
+          media.style.width='100%';
+          media.style.maxWidth='320px';
+          media.style.aspectRatio='1/1';
+          media.style.margin='8px 0 10px 0'; media.style.marginInlineStart='0'; media.style.marginInlineEnd='auto';
+          media.style.borderRadius='8px';
+          media.style.overflow='hidden';
+          const img = document.createElement('img');
+          img.src = entry.image;
+          img.alt = entry.title || '';
+          img.loading = 'lazy';
+          img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover'; img.style.display='block';
+          media.appendChild(img);
+          if (entry.title) {
+            const cap = document.createElement('div');
+            cap.textContent = entry.title;
+            cap.style.position='absolute'; cap.style.left='0'; cap.style.right='0'; cap.style.bottom='0';
+            cap.style.padding='10px 12px'; cap.style.background='linear-gradient(transparent, rgba(0,0,0,.72))';
+            cap.style.color='#fff'; cap.style.fontWeight='800'; cap.style.fontSize='18px';
+            media.appendChild(cap);
+          }
+          wrapper.appendChild(media);
+        } else if (entry.title) {
           const h = document.createElement('h4');
           h.textContent = entry.title;
           wrapper.appendChild(h);
         }
         const p = document.createElement('p');
         p.textContent = entry.text;
+        p.style.display = 'none';
+        p.className = 'entry-details-body';
+        const toggle = document.createElement('button');
+        toggle.type='button';
+        toggle.className='read-details-btn';
+        toggle.textContent = (currentLang === 'ar' ? 'اقرأ التفاصيل' : 'Read details');
+        toggle.style.marginTop = '8px';
+        toggle.addEventListener('click', function(e){
+          e.stopPropagation();
+          const open = p.style.display === 'none';
+          p.style.display = open ? '' : 'none';
+          toggle.textContent = open ? (currentLang === 'ar' ? 'إخفاء التفاصيل' : 'Hide details') : (currentLang === 'ar' ? 'اقرأ التفاصيل' : 'Read details');
+        });
+        wrapper.appendChild(toggle);
         wrapper.appendChild(p);
         const badge = document.createElement('div');
         badge.className = 'custom-admin-meta';
-        badge.textContent = (currentLang === 'ar' ? 'أضيفت من لوحة المدير' : 'Added from admin panel');
+        var _d = formatEntryDate(entry.createdAt || entry.updatedAt); badge.textContent = (currentLang === 'ar' ? 'أضيف من لوحة الإدارة' : 'Added from admin panel') + (_d ? (' • ' + _d) : '');
         wrapper.appendChild(badge);
         wrapper.appendChild(actions);
         return { el: wrapper, heading: meta.heading, type: 'card' };
@@ -2049,6 +2100,7 @@
       const entries = getAdminEntries();
       entries.forEach(insertEntryElement);
       applyPoemCategoryFilters();
+      if(typeof refreshSidebar==='function') refreshSidebar();
     }
 
     function deleteEntry(id) {
@@ -3341,7 +3393,7 @@
       var about = sel.querySelector('option[value="about-title"]');
       if(about) sel.insertBefore(opt, about); else sel.appendChild(opt);
     }
-    function renderAll(){ getList().forEach(function(sec){ ensureSection(sec); ensureOption(sec); }); }
+    function renderAll(){ getList().forEach(function(sec){ ensureSection(sec); ensureOption(sec); }); if(typeof renderAdminEntries==='function'){ try{ renderAdminEntries(); }catch(e){} } }
     var btn = document.getElementById('addSectionBtn');
     if(btn){ btn.addEventListener('click', function(){
       var title = prompt('\u0627\u0633\u0645 \u0627\u0644\u0642\u0633\u0645 \u0627\u0644\u062C\u062F\u064A\u062F:');
@@ -3349,6 +3401,7 @@
       var sec = { id: slug(title), title: title.trim() };
       var list = getList(); list.push(sec); saveList(list);
       ensureSection(sec); ensureOption(sec);
+      if(typeof renderAdminEntries==='function'){ try{ renderAdminEntries(); }catch(e){} }
       alert('\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0642\u0633\u0645.');
     }); }
     renderAll();
@@ -3504,6 +3557,67 @@
     }
     ensureOptions();
     setInterval(ensureOptions, 1500);
+  })();  (function(){
+    function hasContentForHref(href){
+      if(!href || href==='#home' || href==='#about') return true;
+      var id = href.replace(/^#/, '');
+      var el = document.getElementById(id);
+      if(!el) return false;
+      var section = el.closest('section') || el;
+      // custom section placeholder only => no content
+      var cards = section.querySelectorAll('.card, .item, .poem-card, [data-entry-id]');
+      if(cards.length > 0) return true;
+      // some sections use direct content blocks
+      var hasTextBlock = false;
+      section.querySelectorAll('p').forEach(function(p){
+        if(p.closest('.card')||p.closest('.item')||p.closest('.poem-card')) return;
+        var t=(p.textContent||'').trim();
+        if(t && t.indexOf('المحتوى الذي تضيفه من لوحة الإدارة') === -1 && t.length > 30) hasTextBlock = true;
+      });
+      return hasTextBlock;
+    }
+    function refreshSidebar(){
+      var side = document.getElementById('sideNav'); if(!side) return;
+      // ensure custom section links exist
+      try {
+        var list = JSON.parse(localStorage.getItem('taqaf_custom_sections')||'[]');
+        (Array.isArray(list)?list:[]).forEach(function(sec){
+          if(!sec||!sec.id) return;
+          var href = '#'+sec.id;
+          if(side.querySelector('a[href="'+href+'"]')) return;
+          var a=document.createElement('a');
+          a.href=href; a.textContent=sec.title||'قسم جديد';
+          var about = side.querySelector('a[href="#about"]');
+          if(about) side.insertBefore(a, about); else side.appendChild(a);
+        });
+      } catch(e){}
+      var links = Array.from(side.querySelectorAll('a[href^="#"]'));
+      links.forEach(function(a){
+        var href = a.getAttribute('href');
+        if(href === '#home' || href === '#about'){ a.style.display=''; return; }
+        a.style.display = hasContentForHref(href) ? '' : 'none';
+      });
+      // hide group titles with no visible links until next group title
+      var children = Array.from(side.children);
+      for(var i=0;i<children.length;i++){
+        var el = children[i];
+        if(!el.classList || !el.classList.contains('sidebar-group-title')) continue;
+        var hasVisible=false;
+        for(var j=i+1;j<children.length;j++){
+          var n=children[j];
+          if(n.classList && n.classList.contains('sidebar-group-title')) break;
+          if(n.tagName==='A' && n.style.display !== 'none') { hasVisible=true; break; }
+        }
+        el.style.display = hasVisible ? '' : 'none';
+      }
+      // move About to end
+      var aboutLink = side.querySelector('a[href="#about"]');
+      if(aboutLink) side.appendChild(aboutLink);
+    }
+    window.refreshSidebar = refreshSidebar;
+    refreshSidebar();
+    setTimeout(refreshSidebar, 800);
+    setTimeout(refreshSidebar, 2000);
   })();</script>
 
 

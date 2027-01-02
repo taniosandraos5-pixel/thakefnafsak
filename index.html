@@ -3479,11 +3479,15 @@
     function stableId(str){ var h=0; str=String(str||''); for(var i=0;i<str.length;i++){ h=((h<<5)-h)+str.charCodeAt(i); h|=0; } return 't'+Math.abs(h).toString(36); }
     function getUrlFor(el){
       var target = el.closest('[data-entry-id]') || el.closest('.card') || el.closest('.poem-card') || el;
-      if(target && !target.id){
-        var t = target.querySelector('h3,h4,h5,.poem-title') || target.closest('section')?.querySelector('h2,h3,h4');
-        var b = target.querySelector('.poem-body') || target.querySelector('p');
-        var baseText = ((t && t.textContent) || '').trim() + '|' + (((b && b.textContent) || '').trim()).slice(0,120);
-        target.id = 'topic-' + stableId(baseText);
+      if(target){
+        var entryId = target.getAttribute && target.getAttribute('data-entry-id');
+        if(entryId){ target.id = 'entry-' + entryId; }
+        else if(!target.id){
+          var t = target.querySelector('h3,h4,h5,.poem-title') || (target.closest('section') ? target.closest('section').querySelector('h2,h3,h4') : null);
+          var b = target.querySelector('.poem-body') || target.querySelector('p');
+          var baseText = ((t && t.textContent) || '').trim() + '|' + (((b && b.textContent) || '').trim()).slice(0,120);
+          target.id = 'topic-' + stableId(baseText);
+        }
       }
       var id = target && target.id ? target.id : (el.closest('section[id]') ? el.closest('section[id]').id : '');
       var base = (window.location.origin && window.location.origin !== 'null') ? (window.location.origin + window.location.pathname) : window.location.href.split('#')[0];
@@ -3498,6 +3502,11 @@
     function ensureId(card){
       var target = card.closest('[data-entry-id]') || card;
       if(target.id) return target.id;
+      var entryId = target.getAttribute && target.getAttribute('data-entry-id');
+      if(entryId){
+        target.id = 'entry-' + entryId;
+        return target.id;
+      }
       var titleEl = card.querySelector('h3,h4,h5,.poem-title') || (card.closest('section') ? card.closest('section').querySelector('h2,h3,h4') : null);
       var bodyEl = card.querySelector('.poem-body') || card.querySelector('p');
       var baseText = ((titleEl && titleEl.textContent) || '').trim() + '|' + (((bodyEl && bodyEl.textContent) || '').trim()).slice(0,120);
@@ -3631,21 +3640,29 @@
       var el = document.getElementById(id);
       if(!el) return false;
       var section = el.closest('section') || el;
-      // custom section placeholder only => no content
-      var cards = section.querySelectorAll('.card, .item, .poem-card, [data-entry-id]');
-      if(cards.length > 0) return true;
-      // some sections use direct content blocks
-      var hasTextBlock = false;
-      section.querySelectorAll('p').forEach(function(p){
-        if(p.closest('.card')||p.closest('.item')||p.closest('.poem-card')) return;
-        var t=(p.textContent||'').trim();
-        if(t && t.indexOf('المحتوى الذي تضيفه من لوحة الإدارة') === -1 && t.length > 30) hasTextBlock = true;
-      });
-      return hasTextBlock;
+      // custom section: only if has real content
+      if(section.id === id || (section.id && section.id.indexOf('custom-') === 0 && ('#'+section.id)===href)){
+        if(section.querySelector('[data-entry-id]')) return true;
+        return section.querySelectorAll('.card, .item, .poem-card').length > 0 && !section.querySelector('p[style*="المحتوى الذي تضيفه"]');
+      }
+      // subtopic/heading inside a larger section: check content between this heading and next heading
+      var container = el.parentElement;
+      if(!container) return false;
+      var start = el;
+      var node = start.nextElementSibling;
+      while(node){
+        if(node.matches && (node.matches('h2') || node.matches('h3') || node.matches('h4') || node.matches('section') || (node.classList && node.classList.contains('sidebar-group-title')))) break;
+        if(node.querySelector && node.querySelector('[data-entry-id]')) return true;
+        if(node.matches && node.matches('[data-entry-id]')) return true;
+        // also consider direct card/item/poem-card only if it's admin-added (has data-entry-id) - already checked
+        node = node.nextElementSibling;
+      }
+      // fallback: if target itself is a section
+      if(el.matches && el.matches('section')) return !!el.querySelector('[data-entry-id]');
+      return false;
     }
     function refreshSidebar(){
       var side = document.getElementById('sideNav'); if(!side) return;
-      // ensure custom section links exist
       try {
         var list = JSON.parse(localStorage.getItem('taqaf_custom_sections')||'[]');
         (Array.isArray(list)?list:[]).forEach(function(sec){
@@ -3664,7 +3681,6 @@
         if(href === '#home' || href === '#about'){ a.style.display=''; return; }
         a.style.display = hasContentForHref(href) ? '' : 'none';
       });
-      // hide group titles with no visible links until next group title
       var children = Array.from(side.children);
       for(var i=0;i<children.length;i++){
         var el = children[i];
@@ -3677,7 +3693,6 @@
         }
         el.style.display = hasVisible ? '' : 'none';
       }
-      // move About to end
       var aboutLink = side.querySelector('a[href="#about"]');
       if(aboutLink) side.appendChild(aboutLink);
     }

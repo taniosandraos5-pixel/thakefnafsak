@@ -209,6 +209,8 @@
 
     let posts = load(POSTS_KEY, []);
     let sections = load(SECTIONS_KEY, defaultSections.slice());
+    if(!Array.isArray(posts)) posts = [];
+    if(!Array.isArray(sections) || sections.length === 0) sections = defaultSections.slice();
     let currentFilter = 'all';
     let isAdmin = localStorage.getItem(ADMIN_KEY) === '1';
 

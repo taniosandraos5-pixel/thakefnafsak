@@ -173,6 +173,7 @@
     if(!Array.isArray(sections) || sections.length === 0) sections = defaultSections.slice();
     let currentFilter = 'all';
     let isAdmin = localStorage.getItem(ADMIN_KEY) === '1';
+    let editingPostId = null;
 
     const $ = (id)=>document.getElementById(id);
     const navInner = $('navInner');
@@ -332,7 +333,7 @@
     }
 
     function renderAdminList(){
-      const box = $('adminPosts');
+      const box = adminPosts;
       const list = posts.slice().sort(function(a,b){ return (b.createdAt||'').localeCompare(a.createdAt||''); });
       if(!list.length){ box.innerHTML = '<div class="small">لا يوجد مواضيع بعد.</div>'; return; }
       box.innerHTML = '';
@@ -340,18 +341,37 @@
         const row = document.createElement('div');
         row.className = 'admin-item';
         row.innerHTML = '<div><div class="t">'+esc(p.title||'بدون عنوان')+'</div><div class="s">'+esc(sectionName(p.sectionId))+' • '+esc(fmtDate(p.createdAt))+'</div></div>';
+        const actions = document.createElement('div');
+        actions.style.display='flex'; actions.style.gap='8px';
+
+        const editBtn = document.createElement('button');
+        editBtn.className='btn'; editBtn.type='button'; editBtn.textContent='تعديل';
+        editBtn.addEventListener('click', function(){
+          editingPostId = p.id;
+          postSection.value = p.sectionId || (sections[0]&&sections[0].id) || 'misc';
+          postTitle.value = p.title || '';
+          postBody.value = p.body || '';
+          postImage.value = '';
+          savePostBtn.textContent = 'حفظ التعديل';
+          adminStatus.textContent = 'أنت تعدّل موضوعاً. (إذا ما اخترت صور جديدة رح تبقى الصور القديمة)';
+          window.scrollTo({top:0,behavior:'smooth'});
+        });
+
         const del = document.createElement('button');
         del.className='btn danger'; del.type='button'; del.textContent='حذف';
         del.addEventListener('click', function(){
           if(!confirm('حذف هذا الموضوع؟')) return;
           posts = posts.filter(function(x){ return x.id!==p.id; });
+          if(editingPostId===p.id){ editingPostId=null; savePostBtn.textContent='نشر الموضوع'; adminStatus.textContent=''; }
           saveLocal(); pushCloud(); render(); renderAdminList();
         });
-        row.appendChild(del);
+
+        actions.appendChild(editBtn);
+        actions.appendChild(del);
+        row.appendChild(actions);
         box.appendChild(row);
       });
     }
-
     function updateAdminUi(){
       adminBtn.style.display = isAdmin ? 'inline-block' : 'none';
       loginBtn.textContent = isAdmin ? 'خروج' : 'دخول الإدارة';
@@ -423,9 +443,33 @@
       const title = $('postTitle').value.trim();
       const body = $('postBody').value.trim();
       const sectionId = $('postSection').value || (sections[0] && sections[0].id) || 'misc';
-      const files = postImage.files || [];
+      const files = $('postImage').files || [];
       if(!title || !body) return alert('اكتب العنوان ونص الموضوع');
-      adminStatus.textContent = 'جاري الحفظ...';
+      $('adminStatus').textContent = 'جاري الحفظ...';
+
+      if(editingPostId){
+        const idx = posts.findIndex(function(x){ return x.id===editingPostId; });
+        if(idx !== -1){
+          let images = Array.isArray(posts[idx].images) ? posts[idx].images : (posts[idx].image ? [posts[idx].image] : []);
+          let image = posts[idx].image || '';
+          if(files && files.length){
+            images = await readImageFiles(files);
+            image = images[0] || '';
+          }
+          posts[idx] = Object.assign({}, posts[idx], { title:title, body:body, sectionId:sectionId, image:image, images:images, updatedAt:new Date().toISOString() });
+          saveLocal(); pushCloud();
+          editingPostId = null;
+          $('savePostBtn').textContent = 'نشر الموضوع';
+          $('postTitle').value=''; $('postBody').value=''; $('postImage').value='';
+          $('adminStatus').textContent = 'تم حفظ التعديل ✅';
+          render(); renderAdminList();
+          setTimeout(function(){ $('adminStatus').textContent=''; }, 2000);
+          return;
+        }
+        editingPostId = null;
+        $('savePostBtn').textContent = 'نشر الموضوع';
+      }
+
       const images = await readImageFiles(files);
       const image = images[0] || '';
       const post = { id: uid(), title: title, body: body, sectionId: sectionId, image: image, images: images, createdAt: new Date().toISOString() };
@@ -436,7 +480,6 @@
       render(); renderAdminList();
       setTimeout(function(){ $('adminStatus').textContent=''; }, 2000);
     });
-
     $('newSectionBtn').addEventListener('click', function(){
       if(!isAdmin) return alert('سجّل دخول الإدارة أولاً');
       const name = prompt('اسم القسم الجديد:');

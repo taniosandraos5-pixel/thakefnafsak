@@ -94,7 +94,21 @@
     <section class="grid" id="postsGrid"></section>
     <div class="empty" id="emptyState" style="display:none;">لا يوجد مواضيع بعد في هذا القسم.</div>
   </main>
-  <footer class="footer"><div class="footer-inner"><div>© 2026 مجلة فسيفساء</div><div>تنوّع يكمّل الصورة</div></div></footer>
+  <footer class="footer"><div class="footer-inner"><div>© 2026 مجلة فسيفساء</div><div>تنوّع يكمّل الصورة</div><div><a href="#" id="aboutLink" style="font-weight:700;">من نحن</a></div></div></footer>
+
+  <div class="modal" id="aboutModal">
+    <div class="modal-box">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 style="margin:0;">من نحن</h3>
+        <button class="btn" id="aboutClose" type="button">إغلاق</button>
+      </div>
+      <div id="aboutText" style="font-size:18px;line-height:2;color:#333;">
+        مجلة فسيفساء مساحة منوعة تجمع الثقافة والمجتمع والمعرفة والإبداع في مكان واحد.
+        <br><br>
+        هذه المجلة مرخصة للشاعر طانيوس اندراوس.
+      </div>
+    </div>
+  </div>
 
   <div class="modal" id="loginModal">
     <div class="modal-box">
@@ -524,6 +538,11 @@
       const p = posts.find(function(x){ return x.id===id; });
       if(p){ hashOpened = true; openPost(id); }
     }
+
+    // About
+    aboutLink.addEventListener('click', function(e){ e.preventDefault(); aboutModal.classList.add('show'); });
+    aboutClose.addEventListener('click', function(){ aboutModal.classList.remove('show'); });
+    aboutModal.addEventListener('click', function(e){ if(e.target.id==='aboutModal') aboutModal.classList.remove('show'); });
 
     // Init
     renderNav();

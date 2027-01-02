@@ -131,6 +131,25 @@
         <button class="btn" id="newSectionBtn" type="button">+ إضافة قسم جديد</button>
         <button class="btn" id="adminClose" type="button">إغلاق</button>
       </div>
+
+      <div class="field" style="margin-top:16px;border-top:1px solid #eee;padding-top:14px;">
+        <label>نوع الخط</label>
+        <select id="fontSelect">
+          <option value="Cairo">Cairo</option>
+          <option value="Tajawal">Tajawal</option>
+          <option value="Almarai">Almarai</option>
+          <option value="Noto Naskh Arabic">Noto Naskh Arabic</option>
+          <option value="Amiri">Amiri</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>أخبار شريط الأخبار السريعة (كل خبر بسطر)</label>
+        <textarea id="tickerInput" placeholder="اكتب كل خبر بسطر..." style="min-height:90px;"></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn" id="saveTickerBtn" type="button">حفظ الشريط</button>
+        </div>
+      </div>
       <p class="small" id="adminStatus" style="margin-top:10px;"></p>
       <div class="admin-list"><h4 style="margin:0 0 10px;">المواضيع المنشورة</h4><div id="adminPosts"></div></div>
     </div>
@@ -301,14 +320,26 @@
       }
     });
 
+    const TICKER_KEY = 'mag_ticker';
+    let tickerItems = (function(){ try { const v = JSON.parse(localStorage.getItem(TICKER_KEY)||'null'); return Array.isArray(v)?v:[]; } catch(e){ return []; } })();
+    function saveTickerItems(items){
+      tickerItems = items;
+      try { localStorage.setItem(TICKER_KEY, JSON.stringify(items)); } catch(e){}
+      if(db) cloudWrite('mag_ticker', items);
+      renderTicker();
+    }
     function renderTicker(){
       var track = tickerTrack;
       if(!track) return;
-      var items = posts.slice().sort(function(a,b){ return (b.createdAt||'').localeCompare(a.createdAt||''); }).slice(0,8);
-      var labels = items.length ? items.map(function(p){ return p.title || 'موضوع جديد'; }) : ['مرحباً بكم في مجلة فسيفساء','تابعوا أحدث المواضيع والمقالات'];
+      var labels = (tickerItems && tickerItems.length) ? tickerItems.slice() : [];
+      if(!labels.length){
+        var items = posts.slice().sort(function(a,b){ return (b.createdAt||'').localeCompare(a.createdAt||''); }).slice(0,8);
+        labels = items.length ? items.map(function(p){ return p.title || 'موضوع جديد'; }) : ['مرحباً بكم في مجلة فسيفساء','تابعوا أحدث المواضيع والمقالات'];
+      }
       var html = '';
       labels.forEach(function(t,i){ if(i>0) html += '<span class="ticker-dot">•</span>'; html += '<span class="ticker-item">'+esc(t)+'</span>'; });
       track.innerHTML = html;
+      var inp = tickerInput; if(inp && document.activeElement !== inp) inp.value = tickerItems.join('\n');
     }
 
     function render(){
@@ -539,10 +570,54 @@
       if(p){ hashOpened = true; openPost(id); }
     }
 
+    // Font
+    const FONT_KEY = 'mag_font';
+    function loadFont(font){
+      const id = 'gfont-' + font.replace(/\s+/g,'-').toLowerCase();
+      if(document.getElementById(id)) return;
+      const link = document.createElement('link');
+      link.id = id;
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(font).replace(/%20/g,'+') + ':wght@400;600;700;800&display=swap';
+      document.head.appendChild(link);
+    }
+    function applyFont(font){
+      font = font || 'Cairo';
+      loadFont(font);
+      document.body.style.fontFamily = "'" + font + "', Tahoma, Arial, sans-serif";
+      try { localStorage.setItem(FONT_KEY, font); } catch(e){}
+      const sel = fontSelect;
+      if(sel) sel.value = font;
+    }
+    const savedFont = (function(){ try { return localStorage.getItem(FONT_KEY) || 'Cairo'; } catch(e){ return 'Cairo'; } })();
+    applyFont(savedFont);
+    document.addEventListener('change', function(e){
+      if(e.target && e.target.id === 'fontSelect'){ applyFont(e.target.value); }
+    });
+
     // About
     aboutLink.addEventListener('click', function(e){ e.preventDefault(); aboutModal.classList.add('show'); });
     aboutClose.addEventListener('click', function(){ aboutModal.classList.remove('show'); });
     aboutModal.addEventListener('click', function(e){ if(e.target.id==='aboutModal') aboutModal.classList.remove('show'); });
+
+    // Ticker admin
+    document.addEventListener('click', function(e){
+      if(e.target && e.target.id==='saveTickerBtn'){
+        const lines = String((tickerInput||{}).value||'').split(/\n/).map(function(s){return s.trim();}).filter(Boolean);
+        saveTickerItems(lines);
+        adminStatus.textContent = 'تم حفظ شريط الأخبار ✅';
+        setTimeout(function(){ adminStatus.textContent=''; }, 2000);
+      }
+    });
+    if(db){
+      cloudListen('mag_ticker', function(val){
+        if(Array.isArray(val)){
+          tickerItems = val.filter(function(x){return typeof x==='string' && x.trim();});
+          try { localStorage.setItem(TICKER_KEY, JSON.stringify(tickerItems)); } catch(e){}
+          renderTicker();
+        } else if(tickerItems.length>0){ cloudWrite('mag_ticker', tickerItems); }
+      });
+    }
 
     // Init
     renderNav();

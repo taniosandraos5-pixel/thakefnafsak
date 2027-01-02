@@ -18,6 +18,14 @@
     .nav{background:#fff;border-bottom:1px solid var(--line);padding:0 20px;overflow:auto}
     .nav-inner{max-width:1280px;margin:0 auto;display:flex;gap:22px;align-items:center;min-height:52px;white-space:nowrap}
     .nav a{font-size:15px;font-weight:700;color:#333;padding:14px 0;border-bottom:2px solid transparent;cursor:pointer}
+    .nav-toggle{display:none;width:100%;background:#fff;border:0;border-bottom:1px solid var(--line);padding:12px 14px;font-family:inherit;font-size:16px;font-weight:800;text-align:right;cursor:pointer}
+    @media (max-width:640px){
+      .nav-toggle{display:block}
+      .nav-inner{display:none;flex-direction:column;align-items:stretch;gap:0;padding:8px 0}
+      .nav.open .nav-inner{display:flex}
+      .nav a{padding:12px 14px;border-bottom:1px solid #f0f0f0}
+      .nav a:hover,.nav a.active{border-bottom-color:#f0f0f0;background:#faf8f3}
+    }
     .nav a:hover,.nav a.active{color:#000;border-bottom-color:var(--accent)}
     .wrap{max-width:1280px;margin:0 auto;padding:24px 20px 50px}
     .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:28px 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
@@ -72,7 +80,10 @@
       <button class="btn primary" id="adminBtn" type="button" style="display:none">لوحة الإدارة</button>
     </div>
   </header>
-  <nav class="nav"><div class="nav-inner" id="navInner"><a href="#home" class="active" data-filter="all">الرئيسية</a></div></nav>
+  <nav class="nav">
+    <button class="nav-toggle" id="navToggle" type="button">☰ الأقسام</button>
+    <div class="nav-inner" id="navInner"><a href="#home" class="active" data-filter="all">الرئيسية</a></div>
+  </nav>
   <div class="ticker" aria-label="أخبار سريعة">
     <div class="ticker-label">أخبار سريعة</div>
     <div class="ticker-track-wrap">
@@ -265,7 +276,7 @@
         a.href = '#home';
         a.textContent = label;
         a.className = active ? 'active' : '';
-        a.addEventListener('click', function(e){ e.preventDefault(); currentFilter = filter; renderNav(); render(); });
+        a.addEventListener('click', function(e){ e.preventDefault(); currentFilter = filter; renderNav(); render(); var nav=document.querySelector('.nav'); if(nav) nav.classList.remove('open'); });
         return a;
       }
       navInner.appendChild(make('الرئيسية','all', currentFilter==='all'));
@@ -273,7 +284,7 @@
       var aboutA = document.createElement('a');
       aboutA.href='#about';
       aboutA.textContent='من نحن';
-      aboutA.addEventListener('click', function(e){ e.preventDefault(); aboutModal.classList.add('show'); });
+      aboutA.addEventListener('click', function(e){ e.preventDefault(); aboutModal.classList.add('show'); var nav=document.querySelector('.nav'); if(nav) nav.classList.remove('open'); });
       navInner.appendChild(aboutA);
     }
 
@@ -623,6 +634,11 @@
         } else if(tickerItems.length>0){ cloudWrite('mag_ticker', tickerItems); }
       });
     }
+
+    // Mobile nav
+    document.addEventListener('click', function(e){
+      if(e.target && e.target.id==='navToggle'){ document.querySelector('.nav').classList.toggle('open'); }
+    });
 
     // Init
     renderNav();

@@ -270,6 +270,11 @@
       }
       navInner.appendChild(make('الرئيسية','all', currentFilter==='all'));
       sections.forEach(function(sec){ navInner.appendChild(make(sec.name, sec.id, currentFilter===sec.id)); });
+      var aboutA = document.createElement('a');
+      aboutA.href='#about';
+      aboutA.textContent='من نحن';
+      aboutA.addEventListener('click', function(e){ e.preventDefault(); aboutModal.classList.add('show'); });
+      navInner.appendChild(aboutA);
     }
 
     function openPost(id){

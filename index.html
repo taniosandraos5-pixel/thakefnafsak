@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
@@ -23,7 +23,7 @@
     .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:28px 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
     .section-head h2{margin:0;font-size:34px;line-height:1.2}.section-head p{margin:0;color:var(--muted);font-size:14px}
     .hero{display:grid;grid-template-columns:1.35fr .95fr;gap:28px;background:#fff;border:1px solid var(--line);padding:18px}
-    .hero-media{min-height:420px;background:#ddd;position:relative;overflow:hidden}
+    .hero-media{min-height:320px;background:#ddd;position:relative;overflow:hidden}
     .hero-media img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
     .hero-media .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#777;font-size:20px;padding:20px;text-align:center}
     .hero-body{display:flex;flex-direction:column;justify-content:center;padding:10px 6px}
@@ -32,10 +32,13 @@
     .meta{color:#777;font-size:13px;display:flex;gap:10px;flex-wrap:wrap}
     .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
     .card{background:#fff;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
-    .card-media{aspect-ratio:4/3;background:#e7e7e2;position:relative;overflow:hidden}
+    .card-media{aspect-ratio:16/9;background:#e7e7e2;position:relative;overflow:hidden}
     .card-media img{width:100%;height:100%;object-fit:cover}
     .card-media .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#888;font-size:14px;padding:10px;text-align:center}
     .card-body{padding:16px 16px 18px}.card h3{margin:0 0 10px;font-size:24px;line-height:1.45}.card p{margin:0 0 12px;color:#555;font-size:15px;line-height:1.9}
+    .read-more{display:inline-block;margin-top:8px;color:var(--accent);font-weight:800;font-size:14px;cursor:pointer;background:none;border:none;padding:0;font-family:inherit}
+    .card{cursor:pointer}
+    #postModalMedia img{width:100%;max-height:420px;object-fit:cover;border-radius:8px;}
     .empty{background:#fff;border:1px dashed #ccc;padding:28px;text-align:center;color:#666}
     .footer{border-top:1px solid var(--line);background:#fff;padding:24px 20px;color:#666;font-size:14px}
     .footer-inner{max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -49,7 +52,15 @@
     .admin-list{margin-top:18px;border-top:1px solid #eee;padding-top:14px}
     .admin-item{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f0f0f0}
     .admin-item .t{font-weight:700}.admin-item .s{color:#777;font-size:12px}.small{font-size:12px;color:#777}
-    @media (max-width:980px){.hero{grid-template-columns:1fr}.hero-media{min-height:300px}.grid{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:34px}}
+    .ticker{background:#111;color:#fff;display:flex;align-items:center;gap:0;overflow:hidden;border-bottom:1px solid #222}
+    .ticker-label{background:var(--accent);color:#fff;padding:10px 16px;font-weight:800;font-size:14px;white-space:nowrap;flex:0 0 auto}
+    .ticker-track-wrap{overflow:hidden;flex:1;min-width:0}
+    .ticker-track{display:inline-flex;align-items:center;gap:28px;padding:10px 0;white-space:nowrap;animation:tickerMove 28s linear infinite}
+    .ticker-track:hover{animation-play-state:paused}
+    .ticker-item{font-size:14px;color:#f3f3f3}
+    .ticker-dot{color:var(--accent);font-size:16px}
+    @keyframes tickerMove{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+    @media (max-width:980px){.hero{grid-template-columns:1fr}.hero-media{min-height:240px}.grid{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:34px}}
     @media (max-width:640px){.grid{grid-template-columns:1fr}.brand{font-size:28px}.section-head h2{font-size:28px}.hero h1{font-size:30px}.topbar{padding:10px 14px}.nav,.wrap{padding-left:14px;padding-right:14px}}
   </style>
 </head>
@@ -62,6 +73,12 @@
     </div>
   </header>
   <nav class="nav"><div class="nav-inner" id="navInner"><a href="#home" class="active" data-filter="all">الرئيسية</a></div></nav>
+  <div class="ticker" aria-label="أخبار سريعة">
+    <div class="ticker-label">أخبار سريعة</div>
+    <div class="ticker-track-wrap">
+      <div class="ticker-track" id="tickerTrack"><span class="ticker-item">مرحباً بكم في مجلة فسيفساء</span><span class="ticker-dot">•</span><span class="ticker-item">تابعوا أحدث المواضيع والمقالات</span></div>
+    </div>
+  </div>
   <main class="wrap" id="home">
     <div class="section-head"><div><p class="kicker">تنوّع يكمّل الصورة</p><h2 id="sectionTitle">آخر المواضيع</h2></div><p id="sectionCount"></p></div>
     <section class="hero" id="hero">
@@ -94,7 +111,7 @@
       <div class="field"><label>القسم</label><select id="postSection"></select></div>
       <div class="field"><label>عنوان الموضوع</label><input id="postTitle" type="text" placeholder="اكتب عنوان الموضوع"></div>
       <div class="field"><label>نص الموضوع</label><textarea id="postBody" placeholder="اكتب نص الموضوع"></textarea></div>
-      <div class="field"><label>صورة (اختياري)</label><input id="postImage" type="file" accept="image/*"></div>
+      <div class="field"><label>صور الموضوع (اختياري - يمكنك اختيار أكثر من صورة)</label><input id="postImage" type="file" accept="image/*" multiple></div><p class="small">الصورة الأولى = الصورة الرئيسية. والباقي يظهر بين الفقرات.</p>
       <div class="row">
         <button class="btn primary" id="savePostBtn" type="button">نشر الموضوع</button>
         <button class="btn" id="newSectionBtn" type="button">+ إضافة قسم جديد</button>
@@ -104,6 +121,19 @@
       <div class="admin-list"><h4 style="margin:0 0 10px;">المواضيع المنشورة</h4><div id="adminPosts"></div></div>
     </div>
   </div>
+  <div class="modal" id="postModal">
+    <div class="modal-box" style="width:min(980px,100%);">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <div class="kicker" id="postModalKicker"></div>
+        <button class="btn" id="postModalClose" type="button">إغلاق</button>
+      </div>
+      <h1 id="postModalTitle" style="margin:0 0 10px;font-size:38px;line-height:1.4;"></h1>
+      <div class="meta" id="postModalMeta" style="margin-bottom:18px;"></div>
+      <div id="postModalMedia" style="margin-bottom:18px;"></div>
+      <div id="postModalBody" style="font-size:18px;line-height:2;color:#333;white-space:pre-wrap;"></div>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
@@ -203,7 +233,46 @@
       sections.forEach(function(sec){ navInner.appendChild(make(sec.name, sec.id, currentFilter===sec.id)); });
     }
 
+    function openPost(id){
+      const p = posts.find(function(x){ return x.id===id; });
+      if(!p) return;
+      postModalKicker.textContent = sectionName(p.sectionId);
+      postModalTitle.textContent = p.title || 'بدون عنوان';
+      postModalMeta.innerHTML = '<span>'+esc(fmtDate(p.createdAt))+'</span><span>•</span><span>'+esc(sectionName(p.sectionId))+'</span>';
+      const allImages = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+      const mainImage = allImages[0] || '';
+      const contentImages = allImages.length > 1 ? allImages.slice(1) : [];
+      postModalMedia.innerHTML = mainImage ? '<img src="'+mainImage+'" alt="">' : '';
+      const parts = String(p.body||'').split(/\n\s*\n/).map(function(s){return s.trim();}).filter(Boolean);
+      const paras = parts.length ? parts : String(p.body||'').split(/\n/).map(function(s){return s.trim();}).filter(Boolean);
+      let html = '';
+      let imgIndex = 0;
+      paras.forEach(function(para){
+        html += '<p style="margin:0 0 16px;">'+esc(para).replace(/\n/g,'<br>')+'</p>';
+        if(contentImages[imgIndex]){ html += '<img src="'+contentImages[imgIndex]+'" alt="" style="width:100%;max-height:420px;object-fit:cover;border-radius:8px;margin:8px 0 18px;">'; imgIndex++; }
+      });
+      while(contentImages[imgIndex]){ html += '<img src="'+contentImages[imgIndex]+'" alt="" style="width:100%;max-height:420px;object-fit:cover;border-radius:8px;margin:8px 0 18px;">'; imgIndex++; }
+      postModalBody.innerHTML = html || esc(p.body||'');
+      postModalBody.style.whiteSpace = 'normal';
+      postModal.classList.add('show');
+    }    window.openPost = openPost;
+    document.addEventListener('click', function(e){
+      if(e.target && e.target.id==='postModalClose') postModal.classList.remove('show');
+      if(e.target && e.target.id==='postModal') postModal.classList.remove('show');
+    });
+
+    function renderTicker(){
+      var track = tickerTrack;
+      if(!track) return;
+      var items = posts.slice().sort(function(a,b){ return (b.createdAt||'').localeCompare(a.createdAt||''); }).slice(0,8);
+      var labels = items.length ? items.map(function(p){ return p.title || 'موضوع جديد'; }) : ['مرحباً بكم في مجلة فسيفساء','تابعوا أحدث المواضيع والمقالات'];
+      var html = '';
+      labels.forEach(function(t,i){ if(i>0) html += '<span class="ticker-dot">•</span>'; html += '<span class="ticker-item">'+esc(t)+'</span>'; });
+      track.innerHTML = html;
+    }
+
     function render(){
+      renderTicker();
       const list = getFiltered();
       sectionTitle.textContent = currentFilter==='all' ? 'آخر المواضيع' : sectionName(currentFilter);
       sectionCount.textContent = list.length ? (list.length + ' موضوع') : '';
@@ -226,6 +295,9 @@
       heroTitle.textContent = first.title || 'بدون عنوان';
       heroExcerpt.textContent = (first.body||'').slice(0, 220) + (((first.body||'').length>220)?'...':'');
       heroMeta.innerHTML = '<span>'+esc(sectionName(first.sectionId))+'</span><span>•</span><span>'+esc(fmtDate(first.createdAt))+'</span>';
+      heroMeta.innerHTML += '<span>•</span><button class="read-more" type="button" id="heroReadMore">اقرأ التفاصيل</button>';
+      hero.style.cursor='pointer';
+      hero.onclick = function(){ openPost(first.id); };
 
       postsGrid.innerHTML = '';
       rest.forEach(function(p){
@@ -237,8 +309,10 @@
           +   '<div class="kicker">' + esc(sectionName(p.sectionId)) + '</div>'
           +   '<h3>' + esc(p.title||'بدون عنوان') + '</h3>'
           +   '<p>' + esc((p.body||'').slice(0,140)) + (((p.body||'').length>140)?'...':'') + '</p>'
-          +   '<div class="meta"><span>' + esc(fmtDate(p.createdAt)) + '</span></div>'
+          +   '<button class="read-more" type="button">اقرأ التفاصيل</button>'
+          +   '<div class="meta" style="margin-top:10px;"><span>' + esc(fmtDate(p.createdAt)) + '</span></div>'
           + '</div>';
+        card.addEventListener('click', function(){ openPost(p.id); });
         postsGrid.appendChild(card);
       });
       if(rest.length===0){
@@ -337,17 +411,24 @@
         reader.readAsDataURL(file);
       });
     }
+    async function readImageFiles(fileList){
+      const files = Array.from(fileList || []).slice(0,8);
+      const out = [];
+      for(const f of files){ const img = await readImageFile(f); if(img) out.push(img); }
+      return out;
+    }
 
     $('savePostBtn').addEventListener('click', async function(){
       if(!isAdmin) return alert('سجّل دخول الإدارة أولاً');
       const title = $('postTitle').value.trim();
       const body = $('postBody').value.trim();
       const sectionId = $('postSection').value || (sections[0] && sections[0].id) || 'misc';
-      const file = $('postImage').files && $('postImage').files[0];
+      const files = postImage.files || [];
       if(!title || !body) return alert('اكتب العنوان ونص الموضوع');
-      $('adminStatus').textContent = 'جاري الحفظ...';
-      const image = await readImageFile(file);
-      const post = { id: uid(), title: title, body: body, sectionId: sectionId, image: image, createdAt: new Date().toISOString() };
+      adminStatus.textContent = 'جاري الحفظ...';
+      const images = await readImageFiles(files);
+      const image = images[0] || '';
+      const post = { id: uid(), title: title, body: body, sectionId: sectionId, image: image, images: images, createdAt: new Date().toISOString() };
       posts.push(post);
       saveLocal(); pushCloud();
       $('postTitle').value=''; $('postBody').value=''; $('postImage').value='';

@@ -160,6 +160,7 @@
         <div class="row" style="margin-top:8px;">
           <button class="btn" id="saveTickerBtn" type="button">حفظ الشريط</button>
         </div>
+        <div id="tickerItemsList" class="small" style="margin-top:8px;"></div>
         <div class="field" style="margin-top:10px;">
           <label>سرعة شريط الأخبار</label>
           <input id="tickerSpeed" type="range" min="10" max="60" value="28">
@@ -358,18 +359,36 @@
       if(db) cloudWrite('mag_ticker', items);
       renderTicker();
     }
+    function renderTickerList(){
+      var box = tickerItemsList;
+      if(!box) return;
+      if(!tickerItems.length){ box.innerHTML = '<span style="color:#777;">لا يوجد أخبار بالشريط حالياً. اكتب أخبار واحفظها.</span>'; return; }
+      box.innerHTML = '';
+      tickerItems.forEach(function(t, idx){
+        var row = document.createElement('div');
+        row.style.display='flex'; row.style.justifyContent='space-between'; row.style.gap='8px'; row.style.alignItems='center'; row.style.padding='6px 0'; row.style.borderBottom='1px solid #eee';
+        var span = document.createElement('span'); span.textContent = t;
+        var btn = document.createElement('button'); btn.className='btn danger'; btn.type='button'; btn.textContent='حذف';
+        btn.addEventListener('click', function(){
+          tickerItems = tickerItems.filter(function(_,i){ return i!==idx; });
+          saveTickerItems(tickerItems);
+        });
+        row.appendChild(span); row.appendChild(btn); box.appendChild(row);
+      });
+    }
+
     function renderTicker(){
       var track = tickerTrack;
       if(!track) return;
-      var labels = (tickerItems && tickerItems.length) ? tickerItems.slice() : [];
-      if(!labels.length){
-        var items = posts.slice().sort(function(a,b){ return (b.createdAt||'').localeCompare(a.createdAt||''); }).slice(0,8);
-        labels = items.length ? items.map(function(p){ return p.title || 'موضوع جديد'; }) : ['مرحباً بكم في مجلة فسيفساء','تابعوا أحدث المواضيع والمقالات'];
-      }
+      var labels = (tickerItems && tickerItems.length) ? tickerItems.slice() : ['أضف أخبارك من لوحة الإدارة'];
       var html = '';
-      labels.forEach(function(t,i){ if(i>0) html += '<span class="ticker-dot">•</span>'; html += '<span class="ticker-item">'+esc(t)+'</span>'; });
+      labels.forEach(function(t,i){
+        if(i>0) html += '<span class="ticker-dot">•</span>';
+        html += '<span class="ticker-item">'+esc(t)+'</span>';
+      });
       track.innerHTML = html;
       var inp = tickerInput; if(inp && document.activeElement !== inp) inp.value = tickerItems.join('\n');
+      renderTickerList();
     }
 
     function render(){
